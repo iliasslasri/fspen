@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from models.fullband_encoder import ConvNormELU, FullBandEncoder
+from src.models.components.fullband_encoder import ConvNormELU, FullBandEncoder
 
 # --- Constants for Testing ---
 BATCH_SIZE = 4
