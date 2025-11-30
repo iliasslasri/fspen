@@ -30,10 +30,8 @@ def input_tensor():
 
 
 def test_encoder_output_shape(encoder, input_tensor):
-    """
-    Verifies that the encoder output shape matches the expected dimensions
-    after convolution and downsampling.
-    """
+    """Verifies that the encoder output shape matches the expected dimensions after convolution and
+    downsampling."""
     output = encoder(input_tensor)
     expected_shape = (BATCH_SIZE, OUTPUT_CHANNELS, EXPECTED_OUTPUT_LENGTH)
 
@@ -44,10 +42,8 @@ def test_encoder_output_shape(encoder, input_tensor):
 
 
 def test_convnormelu_gradient_flow():
-    """
-    Ensures that the custom ConvNormELU block is fully differentiable
-    and gradients flow back through the LayerNorm and transpose operations.
-    """
+    """Ensures that the custom ConvNormELU block is fully differentiable and gradients flow back
+    through the LayerNorm and transpose operations."""
     in_c, out_c = 2, 4
     kernel, stride = 6, 2
     block = ConvNormELU(in_c, out_c, kernel, stride)
@@ -74,10 +70,8 @@ def test_convnormelu_gradient_flow():
 
 
 def test_encoder_weight_update(encoder, input_tensor):
-    """
-    A functional test to verify that the entire encoder's weights change
-    after a single optimization step, proving the network is trainable.
-    """
+    """A functional test to verify that the entire encoder's weights change after a single
+    optimization step, proving the network is trainable."""
     optimizer = torch.optim.Adam(encoder.parameters(), lr=1e-3)
     criterion = torch.nn.MSELoss()
 
@@ -100,9 +94,7 @@ def test_encoder_weight_update(encoder, input_tensor):
 
 
 def test_input_channel_assertion(encoder):
-    """
-    Tests that the model correctly handles the required input dimensions (C=2).
-    """
+    """Tests that the model correctly handles the required input dimensions (C=2)."""
     with pytest.raises(RuntimeError):
         bad_input = torch.randn(BATCH_SIZE, 3, INPUT_LENGTH)
         encoder(bad_input)
