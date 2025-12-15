@@ -29,13 +29,14 @@ class FullBandEncoder(nn.Module):
     def forward(self, x: torch.Tensor):
         """
         Args:
-            x (torch.Tensor): Input full-band tensor of shape (B, C, L),
-                              where C=2 (complex STFT).
+            x (torch.Tensor): Input full-band tensor of shape (B*F, C, L),
+                              where C=2 (complex STFT), and F number of Frames.
 
         Returns:
-            torch.Tensor: Compressed feature tensor of shape (B, C', L')
+            torch.Tensor: Compressed feature tensor of shape (B*F, C', L')
                           where C'=32 and L' is the downsampled length.
         """
+        assert x.shape[-1] == 2
         for layer in self.convs:
             x = layer(x)
         return self.last_conv(x)
@@ -48,7 +49,7 @@ class ConvNormELU(nn.Module):
     It consists of:
     1. 1D Convolution (nn.Conv1d) for feature extraction and downsampling.
     2. Layer Normalization (nn.LayerNorm) applied across the channel dimension
-       (C) after transposing, ensuring stability.
+       (C) after transposing.
     3. Exponential Linear Unit (nn.ELU) activation function.
     """
 
