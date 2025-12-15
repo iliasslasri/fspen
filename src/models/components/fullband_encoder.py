@@ -6,11 +6,11 @@ KERNEL_SZ_STRIDE = [(6, 2), (8, 4), (6, 2)]
 
 
 class FullBandEncoder(nn.Module):
-    """
-    Implements the Full-Band Encoder
-    The FBE processes a wideband input audio and gradually downsamples it to a compressed
-    feature representation. It uses a series of ConvNormELU blocks followed
-    by a final 1x1 convolution for feature transformation.
+    """Implements the Full-Band Encoder The FBE processes a wideband input audio and gradually
+    downsamples it to a compressed feature representation.
+
+    It uses a series of ConvNormELU blocks followed by a final 1x1 convolution for feature
+    transformation.
     """
 
     def __init__(self, n_conv1d=3):
@@ -22,9 +22,7 @@ class FullBandEncoder(nn.Module):
             kernel_sz, stride = KERNEL_SZ_STRIDE[i]
             layers.append(ConvNormELU(in_channels, out_channels, kernel_sz, stride))
         self.convs = nn.ModuleList(layers)
-        self.last_conv = nn.Conv1d(
-            in_channels=32, out_channels=32, kernel_size=1, stride=1
-        )
+        self.last_conv = nn.Conv1d(in_channels=32, out_channels=32, kernel_size=1, stride=1)
 
     def forward(self, x: torch.Tensor):
         """
@@ -43,8 +41,7 @@ class FullBandEncoder(nn.Module):
 
 
 class ConvNormELU(nn.Module):
-    """
-    A foundational convolutional block used in the Full-Band Encoder.
+    """A foundational convolutional block used in the Full-Band Encoder.
 
     It consists of:
     1. 1D Convolution (nn.Conv1d) for feature extraction and downsampling.
