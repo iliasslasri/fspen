@@ -21,7 +21,8 @@ class SubBandEncoder(nn.Module):
         self.convs = nn.ModuleList(
             [
                 nn.Sequential(
-                    nn.Conv1d(in_channels, hidden_channels, kernel_size), nn.ReLU(inplace=True)
+                    nn.Conv1d(in_channels, hidden_channels, kernel_size),
+                    nn.ReLU(inplace=True),
                 )
                 for _ in range(n_groups)
             ]
@@ -31,6 +32,7 @@ class SubBandEncoder(nn.Module):
         """
         subband_inputs: List of tensors, each shaped (B, C, T)
                         Length of list = n_groups
+            Note that |X| should be split to subbands before passing to this module.
         """
         assert len(subband_inputs) == len(
             self.convs
