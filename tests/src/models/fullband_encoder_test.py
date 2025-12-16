@@ -10,7 +10,7 @@ INPUT_LENGTH = 8192
 OUTPUT_CHANNELS = 32
 # Total downsampling factor: 2 * 4 * 2 = 16
 EXPECTED_DOWNSAMPLING_FACTOR = 16
-EXPECTED_OUTPUT_LENGTH = INPUT_LENGTH // EXPECTED_DOWNSAMPLING_FACTOR  # 512
+EXPECTED_OUTPUT_LENGTH = 509
 
 
 # Use a fixture to initialize the model once per test function

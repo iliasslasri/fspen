@@ -34,7 +34,8 @@ class FullBandEncoder(nn.Module):
             torch.Tensor: Compressed feature tensor of shape (B*F, C', L')
                           where C'=32 and L' is the downsampled length.
         """
-        assert x.shape[-1] == 2
+        if x.shape[1] != 2:
+            raise RuntimeError(f"Expected 2 input channels, got {x.shape[1]}")
         for layer in self.convs:
             x = layer(x)
         return self.last_conv(x)
