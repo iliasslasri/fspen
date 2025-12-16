@@ -46,17 +46,10 @@ class FSPEN(nn.Module):
 
         # Split
         features = self.feature_split(merged_features)
-        print("features after fullband_features:", fullband_features.shape)
-        print("features after split:", features.shape)
         fullband = features[:, :, : features.shape[-1] // 2]
         subbands = features[:, :, features.shape[-1] // 2 :]
-        print("fullband:", fullband.shape)
-        print("latent_features shapes", [f.shape for f in latent_features])
         decoded_fullband = self.fullband_decoder(fullband, latent_features[::-1])
-        print("decoded_fullband:", decoded_fullband.shape)
-        print("subbands:", subbands.shape)
         decoded_subbands = self.subband_decoder(subbands)
-        print("decoded_subbands:", decoded_subbands.shape)
 
         Z_sub = decoded_subbands * mag_x.unsqueeze(1)
         Z_full = decoded_fullband * x
