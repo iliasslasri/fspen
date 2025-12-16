@@ -9,15 +9,26 @@ class SingleResolutionSTFTLoss(nn.Module):
         self.n_fft = n_fft
         self.hop_length = hop_length
         self.win_length = win_length
+        self._hann_window = torch.hann_window(self.win_length)
 
     def forward(self, y_pred, y_true):
         """y_pred, y_true: Waveforms (Batch, Time)"""
         # Compute STFT
         pred_stft = torch.stft(
-            y_pred, self.n_fft, self.hop_length, self.win_length, return_complex=True
+            y_pred,
+            self.n_fft,
+            self.hop_length,
+            self.win_length,
+            return_complex=True,
+            window=self._hann_window,
         )
         true_stft = torch.stft(
-            y_true, self.n_fft, self.hop_length, self.win_length, return_complex=True
+            y_true,
+            self.n_fft,
+            self.hop_length,
+            self.win_length,
+            return_complex=True,
+            window=self._hann_window,
         )
 
         # Amplitude Loss (Compressed 0.3)

@@ -30,6 +30,7 @@ class FSPENLitModule(LightningModule):
 
         self.train_loss = MeanMetric()
         self.val_loss = MeanMetric()
+        self.val_pesq = MeanMetric()
 
         # Register window as a buffer so it automatically moves to the correct device
         window = torch.hann_window(win_length)
@@ -86,8 +87,11 @@ class FSPENLitModule(LightningModule):
         loss, enhanced_wav, clean_wav = self.model_step(batch)
         self.val_loss(loss)
         # metrics to monitor during training
-        pesq = self.pesq_metric(enhanced_wav, clean_wav)
-        self.log("val/pesq", pesq, on_step=False, on_epoch=True, prog_bar=True)
+        try:
+            self.val_pesq(self.pesq_metric(enhanced_wav, clean_wav))
+        except Exception as e:
+            print(f"Error computing PESQ: {e}")
+        self.log("val/pesq", self.val_pesq, on_step=False, on_epoch=True, prog_bar=True)
         self.log("val/loss", self.val_loss, on_step=False, on_epoch=True, prog_bar=True)
         if batch_idx == 0:
             self.logger.experiment.add_audio(
@@ -99,6 +103,14 @@ class FSPENLitModule(LightningModule):
             self.logger.experiment.add_audio(
                 "audio/clean",
                 clean_wav[0],
+                self.current_epoch,
+                sample_rate=16000,
+            )
+            noisy_stft, _ = batch
+            noisy_wav = self.istft(noisy_stft[0:1])
+            self.logger.experiment.add_audio(
+                "audio/noisy",
+                noisy_wav[0],
                 self.current_epoch,
                 sample_rate=16000,
             )
