@@ -20,7 +20,7 @@ class SingleResolutionSTFTLoss(nn.Module):
             self.hop_length,
             self.win_length,
             return_complex=True,
-            window=self._hann_window,
+            window=self._hann_window.to(y_pred.device),
         )
         true_stft = torch.stft(
             y_true,
@@ -28,7 +28,7 @@ class SingleResolutionSTFTLoss(nn.Module):
             self.hop_length,
             self.win_length,
             return_complex=True,
-            window=self._hann_window,
+            window=self._hann_window.to(y_true.device),
         )
 
         # Amplitude Loss (Compressed 0.3)
