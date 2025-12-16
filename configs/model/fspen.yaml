@@ -14,7 +14,11 @@ scheduler:
   patience: 10
 
 net:
-  _target_: src.models.components.fspen.FSPEN
+  _target_: src.models.fspen.FSPEN
 
 # compile model for faster training with pytorch 2.0
 compile: false
+
+criterion:
+  _target_: src.models.components.loss.MultiResolutionSTFTLoss
+  fft_sizes: [512, 1024, 2048]

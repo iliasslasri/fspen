@@ -4,7 +4,9 @@
 root_dir: ${oc.env:PROJECT_ROOT}
 
 # path to data directory
-data_dir: ${paths.root_dir}/data/
+noisy_dir: ${paths.root_dir}/data/train/
+clean_dir: ${paths.root_dir}/data/train/
+test_data_dir: ${paths.root_dir}/data/test/
 
 # path to logging directory
 log_dir: ${paths.root_dir}/logs/

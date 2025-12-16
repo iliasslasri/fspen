@@ -55,5 +55,6 @@ class FSPEN(nn.Module):
         Z_full = decoded_fullband * x
         Z_full = torch.complex(Z_full[:, 0], Z_full[:, 1])
         Z_full_mag = Z_full.abs()
-        output = (Z_sub + Z_full_mag.unsqueeze(1)) / 2 * torch.exp(1j * torch.angle(Z_full))
+        output = (Z_sub.squeeze(1) + Z_full_mag) / 2 * torch.exp(1j * torch.angle(Z_full))
+        output = torch.stack([output.real, output.imag], dim=1)
         return output
