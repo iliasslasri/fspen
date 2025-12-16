@@ -2,7 +2,7 @@ import torch
 from torch import nn
 
 IN_OUT_CHANNELS = [(2, 4), (4, 16), (16, 32)]
-KERNEL_SZ_STRIDE = [(6, 2), (8, 4), (6, 2)]
+KERNEL_SZ_STRIDE = [(6, 2, 2), (8, 2, 3), (6, 2, 2)]
 
 
 class FullBandEncoder(nn.Module):
@@ -19,8 +19,8 @@ class FullBandEncoder(nn.Module):
         layers = []
         for i in range(n_conv1d):
             in_channels, out_channels = IN_OUT_CHANNELS[i]
-            kernel_sz, stride = KERNEL_SZ_STRIDE[i]
-            layers.append(ConvNormELU(in_channels, out_channels, kernel_sz, stride))
+            kernel_sz, stride, padding = KERNEL_SZ_STRIDE[i]
+            layers.append(ConvNormELU(in_channels, out_channels, kernel_sz, stride, padding))
         self.convs = nn.ModuleList(layers)
         self.last_conv = nn.Conv1d(in_channels=32, out_channels=32, kernel_size=1, stride=1)
 
@@ -36,9 +36,11 @@ class FullBandEncoder(nn.Module):
         """
         if x.shape[1] != 2:
             raise RuntimeError(f"Expected 2 input channels, got {x.shape[1]}")
+        latent_features = []
         for layer in self.convs:
             x = layer(x)
-        return self.last_conv(x)
+            latent_features.append(x)
+        return self.last_conv(x), latent_features
 
 
 class ConvNormELU(nn.Module):
@@ -51,9 +53,9 @@ class ConvNormELU(nn.Module):
     3. Exponential Linear Unit (nn.ELU) activation function.
     """
 
-    def __init__(self, in_channels, out_channels, kernel, stride):
+    def __init__(self, in_channels, out_channels, kernel, stride, padding):
         super().__init__()
-        self.conv1d = nn.Conv1d(in_channels, out_channels, kernel, stride)
+        self.conv1d = nn.Conv1d(in_channels, out_channels, kernel, stride, padding)
         self.norm = nn.LayerNorm(out_channels)
         self.activation = nn.ELU()
 

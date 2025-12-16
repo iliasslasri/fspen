@@ -19,7 +19,7 @@ repos:
 
   # python code formatting
   - repo: https://github.com/psf/black
-    rev: 25.11.0
+    rev: 25.12.0
     hooks:
       - id: black
         args: [--line-length, "99"]
@@ -102,17 +102,6 @@ repos:
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
-
-  # md formatting
-  - repo: https://github.com/executablebooks/mdformat
-    rev: 0.7.16
-    hooks:
-      - id: mdformat
-        args: ["--number"]
-        additional_dependencies:
-          - mdformat-gfm==0.4.1
-          - mdformat-tables==0.4.1
-          - mdformat_frontmatter==2.0.8
 
   # word spelling linter
   - repo: https://github.com/codespell-project/codespell

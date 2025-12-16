@@ -21,7 +21,7 @@ What it does
 ```bash
 # clone project
 git clone https://github.com/iliasslasri/
-cd 
+cd
 
 # [OPTIONAL] create conda environment
 conda create -n myenv python=3.9
@@ -70,4 +70,13 @@ You can override any parameter from command line like this
 
 ```bash
 python src/train.py trainer.max_epochs=20 data.batch_size=64
+```
+
+
+
+
+## Set up environment for dev
+```bash
+conda env create -f environment.yaml
+pre-commit install
 ```
