@@ -83,7 +83,7 @@ class SpeechEnhancementDataset(Dataset):
         num_frames = noisy_wav.shape[-1]
 
         if num_frames > self.segment_samples:
-            start = random.randint(0, num_frames - self.segment_samples)  # nosec B311
+            start = random.randint(0, num_frames - self.segment_samples)
             end = start + self.segment_samples
             noisy_wav = noisy_wav[:, start:end]
             clean_wav = clean_wav[:, start:end]
