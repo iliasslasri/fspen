@@ -94,15 +94,16 @@ class FSPENLitModule(LightningModule):
         self.log("val/pesq", self.val_pesq, on_step=False, on_epoch=True, prog_bar=True)
         self.log("val/loss", self.val_loss, on_step=False, on_epoch=True, prog_bar=True)
         if batch_idx == 0:
+            idx = torch.randint(0, enhanced_wav.shape[0], (1,)).item()
             self.logger.experiment.add_audio(
                 "audio/enhanced",
-                enhanced_wav[0],
+                enhanced_wav[idx],
                 self.current_epoch,
                 sample_rate=16000,
             )
             self.logger.experiment.add_audio(
                 "audio/clean",
-                clean_wav[0],
+                clean_wav[idx],
                 self.current_epoch,
                 sample_rate=16000,
             )
@@ -110,7 +111,7 @@ class FSPENLitModule(LightningModule):
             noisy_wav = self.istft(noisy_stft[0:1])
             self.logger.experiment.add_audio(
                 "audio/noisy",
-                noisy_wav[0],
+                noisy_wav[idx],
                 self.current_epoch,
                 sample_rate=16000,
             )
