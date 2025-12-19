@@ -1,5 +1,4 @@
 import torch
-from asteroid.metrics import get_metrics
 from lightning import LightningModule
 from torchmetrics import MeanMetric
 from torchmetrics.audio import PerceptualEvaluationSpeechQuality as PESQ
@@ -108,10 +107,10 @@ class FSPENLitModule(LightningModule):
                 sample_rate=16000,
             )
             noisy_stft, _ = batch
-            noisy_wav = self.istft(noisy_stft[0:1])
+            noisy_wav = self.istft(noisy_stft[idx:idx+1])
             self.logger.experiment.add_audio(
                 "audio/noisy",
-                noisy_wav[idx],
+                noisy_wav[0],
                 self.current_epoch,
                 sample_rate=16000,
             )
