@@ -89,4 +89,6 @@ pip install \
   "pesq" \
   "hydra-colorlog" \
   --extra-index-url https://download.pytorch.org/whl/cu118
+
+python3 src/train.py callbacks.rich_progress_bar=null
 ```

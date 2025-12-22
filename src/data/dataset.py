@@ -64,7 +64,7 @@ class SpeechEnhancementDataset(Dataset):
         # Stack Real and Imaginary parts: (Complex) -> (2, F, T)
         stft = torch.stack([stft.real, stft.imag], dim=0)
 
-        return stft.view(stft.shape[-1], 2, stft.shape[1])
+        return stft.view(stft.shape[-1], 2, stft.shape[1]) # (T, 2, F)
 
     def __getitem__(self, idx):
         noisy_path = self.noisy_files[idx]
