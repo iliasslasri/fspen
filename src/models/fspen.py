@@ -34,6 +34,7 @@ class FSPEN(nn.Module):
         """
         # x: (B, T, 2, F)
         B, T, C, F = x.shape
+        assert C==2, f"expected complex spectrogram with real and imaginary parts in the channel dim, got {x.shape}"
         x = x.reshape(B * T, C, F)
         fullband_features, latent_features = self.fullband_encoder(x)
         mag_x = torch.complex(x[:, 0], x[:, 1]).abs()  # (B*T, F)
@@ -43,13 +44,10 @@ class FSPEN(nn.Module):
         # Merge
         merged_features = self.feature_merge(fullband_features, encoded_subbands)
         # dpe
-        merged_features = merged_features.view(
-            B, -1, merged_features.shape[-1], merged_features.shape[-2]
-        )
+        _, C_merged, F_merged = merged_features.shape
+        merged_features = merged_features.view(B, T, C_merged, F_merged).permute(0, 1, 3, 2)
         merged_features = self.dpe(merged_features)
-        merged_features = merged_features.view(
-            B * T, merged_features.shape[-1], merged_features.shape[-2]
-        )
+        merged_features = merged_features.view(B * T, C_merged, F_merged)
 
         # Split
         features = self.feature_split(merged_features)

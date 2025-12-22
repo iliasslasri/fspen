@@ -58,10 +58,8 @@ class FSPENLitModule(LightningModule):
     def model_step(self, batch):
         noisy_stft, clean_stft = batch
 
-        # Forward pass
         enhanced_stft = self.forward(noisy_stft)
 
-        # iSTFT for Loss Calculation
         enhanced_wav = self.istft(enhanced_stft)
         clean_wav = self.istft(clean_stft.view(enhanced_stft.shape))
 
