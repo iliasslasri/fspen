@@ -77,6 +77,16 @@ python src/train.py trainer.max_epochs=20 data.batch_size=64
 
 ## Set up environment for dev
 ```bash
-conda env create -f environment.yaml
 pre-commit install
+
+pip install \
+  "torch==2.0.1+cu118" \
+  "torchvision==0.15.2+cu118" \
+  "torchaudio==2.0.2+cu118" \
+  "lightning==2.0.9" \
+  "torchmetrics==0.11.4" \
+  "numpy<2.0" \
+  "pesq" \
+  "hydra-colorlog" \
+  --extra-index-url https://download.pytorch.org/whl/cu118
 ```

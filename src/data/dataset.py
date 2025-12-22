@@ -45,7 +45,7 @@ class SpeechEnhancementDataset(Dataset):
 
     def _compute_stft(self, audio: torch.Tensor):
         """
-        Computes STFT and returns (2, F, T) - Real/Imag channels
+        Computes STFT and returns (T, 2, F) - Real/Imag channels
         """
         # audio shape: (1, Time) -> squeeze to (Time)
         audio = audio.squeeze(0)
@@ -64,7 +64,7 @@ class SpeechEnhancementDataset(Dataset):
         # Stack Real and Imaginary parts: (Complex) -> (2, F, T)
         stft = torch.stack([stft.real, stft.imag], dim=0)
 
-        return stft
+        return stft.view(stft.shape[-1], 2, stft.shape[1])
 
     def __getitem__(self, idx):
         noisy_path = self.noisy_files[idx]

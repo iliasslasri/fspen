@@ -38,10 +38,7 @@ class FSPENLitModule(LightningModule):
         self.pesq_metric = PESQ(fs=16000, mode="wb")  # Wideband PESQ
 
     def forward(self, x):
-        # turn to (B*T, 2, F)
-        B, C, F, T = x.shape
-        x = x.view(-1, C, F)
-        return self.net(x).view(B, C, F, T)
+        return self.net(x)
 
     def istft(self, stft_tensor):
         """Convert (B, 2, F, T) back to (B, Time) waveform."""
@@ -66,7 +63,7 @@ class FSPENLitModule(LightningModule):
 
         # iSTFT for Loss Calculation
         enhanced_wav = self.istft(enhanced_stft)
-        clean_wav = self.istft(clean_stft)
+        clean_wav = self.istft(clean_stft.permute(0, 2, 3, 1))
 
         # Ensure lengths match (sometimes iSTFT can be slightly off due to padding)
         min_len = min(enhanced_wav.shape[-1], clean_wav.shape[-1])
@@ -107,7 +104,7 @@ class FSPENLitModule(LightningModule):
                 sample_rate=16000,
             )
             noisy_stft, _ = batch
-            noisy_wav = self.istft(noisy_stft[idx:idx+1])
+            noisy_wav = self.istft(noisy_stft.permute(0, 2, 3, 1)[idx : idx + 1])
             self.logger.experiment.add_audio(
                 "audio/noisy",
                 noisy_wav[0],
@@ -131,6 +128,4 @@ class FSPENLitModule(LightningModule):
                     "frequency": 1,
                 },
             }
-        return {"optimizer": optimizer}
-        return {"optimizer": optimizer}
         return {"optimizer": optimizer}

@@ -30,9 +30,11 @@ class FSPEN(nn.Module):
     def forward(self, x):
         """Forward pass of the FSPEN model.
 
-        x: Tensor of shape (B*T, 2, F) - complex spectrogram with real and imaginary parts
+        x: Tensor of shape (B, T, 2, F) - complex spectrogram with real and imaginary parts
         """
-        # x: (B*T, 2, F)
+        # x: (B, T, 2, F)
+        B, T, C, F = x.shape
+        x = x.reshape(B * T, C, F)
         fullband_features, latent_features = self.fullband_encoder(x)
         mag_x = torch.complex(x[:, 0], x[:, 1]).abs()  # (B*T, F)
         subband_inputs = [mag_x[:, start:end].unsqueeze(1) for start, end in slices]
@@ -40,9 +42,14 @@ class FSPEN(nn.Module):
 
         # Merge
         merged_features = self.feature_merge(fullband_features, encoded_subbands)
-
         # dpe
+        merged_features = merged_features.view(
+            B, -1, merged_features.shape[-1], merged_features.shape[-2]
+        )
         merged_features = self.dpe(merged_features)
+        merged_features = merged_features.view(
+            B * T, merged_features.shape[-1], merged_features.shape[-2]
+        )
 
         # Split
         features = self.feature_split(merged_features)
@@ -57,4 +64,5 @@ class FSPEN(nn.Module):
         Z_full_mag = Z_full.abs()
         output = (Z_sub.squeeze(1) + Z_full_mag) / 2 * torch.exp(1j * torch.angle(Z_full))
         output = torch.stack([output.real, output.imag], dim=1)
+        output = output.view(B, T, C, F).permute(0, 2, 3, 1)
         return output
