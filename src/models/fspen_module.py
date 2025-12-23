@@ -61,7 +61,7 @@ class FSPENLitModule(LightningModule):
         enhanced_stft = self.forward(noisy_stft)
 
         enhanced_wav = self.istft(enhanced_stft)
-        clean_wav = self.istft(clean_stft.view(enhanced_stft.shape))
+        clean_wav = self.istft(clean_stft.permute(0, 2, 3, 1))
 
         # Ensure lengths match (sometimes iSTFT can be slightly off due to padding)
         min_len = min(enhanced_wav.shape[-1], clean_wav.shape[-1])
@@ -102,8 +102,7 @@ class FSPENLitModule(LightningModule):
                 sample_rate=16000,
             )
             noisy_stft, _ = batch
-            B, T, C, F = noisy_stft.shape
-            noisy_wav = self.istft(noisy_stft.reshape(B, C, F, T)[idx : idx + 1])
+            noisy_wav = self.istft(noisy_stft.permute(0, 2, 3, 1)[idx : idx + 1])
             self.logger.experiment.add_audio(
                 "audio/noisy",
                 noisy_wav[0],

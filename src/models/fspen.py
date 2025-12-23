@@ -47,7 +47,7 @@ class FSPEN(nn.Module):
         _, C_merged, F_merged = merged_features.shape
         merged_features = merged_features.view(B, T, C_merged, F_merged).permute(0, 1, 3, 2)
         merged_features = self.dpe(merged_features)
-        merged_features = merged_features.view(B * T, C_merged, F_merged)
+        merged_features = merged_features.permute(0, 1, 3, 2).reshape(B * T, C_merged, F_merged)
 
         # Split
         features = self.feature_split(merged_features)

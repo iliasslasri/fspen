@@ -51,7 +51,7 @@ class SpeechEnhancementDataset(Dataset):
         audio = audio.squeeze(0)
         window = torch.hann_window(self.win_length).to(audio.device)
 
-        # STFT: returns (Freq, Time, Complex) or (Freq, Time, 2)
+        # STFT: returns (Freq, Time)
         stft = torch.stft(
             audio,
             n_fft=self.n_fft,
@@ -61,10 +61,10 @@ class SpeechEnhancementDataset(Dataset):
             return_complex=True,
         )
 
-        # Stack Real and Imaginary parts: (Complex) -> (2, F, T)
-        stft = torch.stack([stft.real, stft.imag], dim=0)
+        # Stack Real and Imaginary parts: (Complex) -> (F, 2, T)
+        stft = torch.stack([stft.real, stft.imag], dim=1)
 
-        return stft.view(stft.shape[-1], 2, stft.shape[1]) # (T, 2, F)
+        return stft.permute(2, 1, 0) # (T, 2, F)
 
     def __getitem__(self, idx):
         noisy_path = self.noisy_files[idx]

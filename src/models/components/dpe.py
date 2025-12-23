@@ -6,7 +6,7 @@ class DPEBlock(nn.Module):
     def __init__(self, F=32, M=16, P=8):
         """
         Args:
-            F (int): Feature dimension (Hidden size). Default 16.
+            F (int): Feature dimension (Hidden size). Default 32.
             M (int): Number of sub-bands. Default 32.
             P (int): Number of groups for Path Extension. Default 8.
         """
