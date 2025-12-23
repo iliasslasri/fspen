@@ -4,7 +4,6 @@ from torch import nn
 IN_OUT_CHANNELS = [(2, 4), (4, 16), (16, 32)]
 KERNEL_SZ_STRIDE = [(6, 2, 2), (8, 2, 3), (6, 2, 2)]
 
-
 class FullBandEncoder(nn.Module):
     """Implements the Full-Band Encoder The FBE processes a wideband input audio and gradually
     downsamples it to a compressed feature representation.
@@ -22,7 +21,7 @@ class FullBandEncoder(nn.Module):
             kernel_sz, stride, padding = KERNEL_SZ_STRIDE[i]
             layers.append(ConvNormELU(in_channels, out_channels, kernel_sz, stride, padding))
         self.convs = nn.ModuleList(layers)
-        self.last_conv = nn.Conv1d(in_channels=32, out_channels=32, kernel_size=1, stride=1)
+        self.last_conv = nn.Conv1d(in_channels=32, out_channels=32, kernel_size=1, stride=1, padding=0)
 
     def forward(self, x: torch.Tensor):
         """

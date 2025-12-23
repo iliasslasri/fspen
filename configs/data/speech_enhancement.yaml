@@ -9,5 +9,5 @@ dataset:
   noisy_dir: ${paths.noisy_dir}
   clean_dir: ${paths.clean_dir}
 batch_size: 64 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
-val_split: 0.2
-num_workers: 2
+val_split: 0.1
+num_workers: 5

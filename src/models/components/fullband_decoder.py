@@ -1,84 +1,85 @@
 import torch
 import torch.nn as nn
 
-
 class FullBandDecoder(nn.Module):
     """Full-band decoder used in the FSPEN speech enhancement model.
 
     This module reconstructs the full-band representation from the latent features produced by the
     encoder. It uses a series of transposed convolutions to upsample the feature maps back to the
-    original temporal resolution.
+    original temporal resolution, integrating skip connections from the encoder.
     """
 
-    def __init__(
-        self,
-        in_channels=64,
-        out_channels=2,
-        hidden_channels_1=16,
-        hidden_channels_2=4,
-    ):
-        """"""
+    def __init__(self):
         super().__init__()
-
-        self.deconvs = nn.Sequential(
+        
+        # "ConvT1d+ Norm+ELU (32,16), (16,4), (4,2)"
+        # And kernels/strides: "(6,2), (8,4), (6,2)"
+        
+        self.deconvs = nn.ModuleList([
             FullBandDecoderBlock(
-                # in_channels, hidden_channels_1, kernel_size=5, stride=1, padding=18
-                in_channels,
-                hidden_channels_1,
-                kernel_size=5,
-                stride=1,
-                padding=18,
+                in_channels=64, 
+                out_channels=16, 
+                kernel_size=6, 
+                stride=2, 
+                padding=2
             ),
             FullBandDecoderBlock(
-                hidden_channels_1 * 2,
-                hidden_channels_2,
-                kernel_size=7,
-                stride=1,
-                padding=35,
+                in_channels=32, 
+                out_channels=4, 
+                kernel_size=8, 
+                stride=2,
+                padding=3
             ),
             FullBandDecoderBlock(
-                hidden_channels_2 * 2, out_channels, kernel_size=6, stride=1, padding=1
+                in_channels=8, 
+                out_channels=2, 
+                kernel_size=6, 
+                stride=2,
+                padding=2,
+                output_padding=1
             ),
-        )
-        import warnings
-
-        warnings.warn(
-            "The final fully connected layer in FullBandDecoder is hardcoded to output 257 bins. "
-            "In does not exist in the original paper."
-        )
-        self.fc = nn.Linear(125, 257)
+        ])
 
     def forward(self, x, y):
         """
-        x: Tensor of shape (B, C, T)
-        y: Tensor of shape (number_encoder_layers, B, C, T)
+        Args:
+            x: Tensor of shape (B, C, T) - Input from the bottleneck/feature merge.
+            y: List of Tensors - Skip connections from the encoder. 
+               Expected order: [Deepest Encoder Output, ..., Shallowest Encoder Output]
         """
         for i, deconv in enumerate(self.deconvs):
             x = deconv(x, y[i])
-        return self.fc(x)
+            
+        return x
 
 
 class FullBandDecoderBlock(nn.Module):
-    """A single block of the FullBandDecoder, consisting of a concatenation of input and skip
-    connection, followed by a Conv1D, ELU activation, and Batch Normalization."""
+    """A single block of the FullBandDecoder consisting of concatenation, 
+    Transposed Convolution, BatchNorm, and ELU activation."""
 
-    def __init__(self, in_channels, out_channels, kernel_size, padding, stride):
-        """Initializes the FullBandDecoderBlock."""
+    def __init__(self, in_channels, out_channels, kernel_size, stride, padding=0, output_padding=0):
         super().__init__()
-        self.conv = nn.Conv1d(
+        self.conv_transpose = nn.ConvTranspose1d(
             in_channels,
             out_channels,
             kernel_size=kernel_size,
-            padding=padding,
             stride=stride,
+            padding=padding,
+            output_padding=output_padding
         )
-        self.elu = nn.ELU()
         self.bn = nn.BatchNorm1d(out_channels)
+        self.elu = nn.ELU()
 
     def forward(self, x, y):
-        """Forward pass of the FullBandDecoderBlock."""
-        x = torch.concat([x, y], dim=1)
-        x = self.conv(x)
-        x = self.elu(x)
+        """
+        Args:
+            x: Input feature map from previous layer.
+            y: Skip connection feature map from encoder.
+        """
+        # Concatenate along the channel dimension (dim=1) 
+        x = torch.cat([x, y], dim=1)
+        
+        x = self.conv_transpose(x)
         x = self.bn(x)
+        x = self.elu(x)
         return x

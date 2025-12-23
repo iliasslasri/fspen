@@ -22,7 +22,7 @@ class FSPEN(nn.Module):
         self.fullband_encoder = FullBandEncoder()
         self.subband_encoder = SubBandEncoder()
         self.feature_merge = FeatureMerge()
-        self.dpe = DPE()
+        self.dpe = DPE(F=16, M=32, P=8)
         self.feature_split = FeatureSplit()
         self.subband_decoder = SubBandDecoder()
         self.fullband_decoder = FullBandDecoder()
@@ -51,10 +51,11 @@ class FSPEN(nn.Module):
 
         # Split
         features = self.feature_split(merged_features)
-        fullband = features[:, :, : features.shape[-1] // 2]
-        subbands = features[:, :, features.shape[-1] // 2 :]
+        half_channels = features.shape[1] // 2
+        fullband = features[:, :half_channels, :]
+        subbands = features[:, half_channels:, :]
         decoded_fullband = self.fullband_decoder(fullband, latent_features[::-1])
-        decoded_subbands = self.subband_decoder(subbands)
+        decoded_subbands = self.subband_decoder(subbands, encoded_subbands)
 
         Z_sub = decoded_subbands * mag_x.unsqueeze(1)
         Z_full = decoded_fullband * x

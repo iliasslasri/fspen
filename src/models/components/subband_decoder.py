@@ -1,8 +1,7 @@
 import torch
 import torch.nn as nn
 
-FC_IN_OUT = [(32, 2), (32, 3), (32, 6), (32, 11), (32, 20)]
-slices = [(0, 16), (16, 34), (34, 70), (70, 136), (136, 257)]
+FC_IN_OUT = [(64, 16), (64, 18), (64, 36), (64, 66), (64, 121)]
 
 
 class SubBandDecoder(nn.Module):
@@ -11,29 +10,28 @@ class SubBandDecoder(nn.Module):
     def __init__(self, n_layers=5, input_channels=32, latent_freq_dim=32):
         super().__init__()
         assert n_layers == len(FC_IN_OUT), f"n_layers should be {len(FC_IN_OUT)}"
-        self.input_dim = input_channels * latent_freq_dim
-
+        
         self.layers = nn.ModuleList()
-        import warnings
-
-        warnings.warn("No skip connections used in SubBandDecoder. ")
-        for start, end in slices:
-            output_bins = end - start
+        for i in range(n_layers):
             self.layers.append(
                 nn.Sequential(
-                    nn.Linear(self.input_dim, output_bins),
+                    # Input is 64 (channels) after pooling
+                    nn.Linear(FC_IN_OUT[i][0], FC_IN_OUT[i][1]),
                     nn.ReLU(inplace=True),
-                    # nn.Sigmoid(),
                 )
             )
 
-    def forward(self, subband_inputs):
+    def forward(self, subband_inputs, latent_features):
         """
-        subband_inputs: List of tensors, each shaped (B, C, F)
+        subband_inputs: (B, 32, 32)
+        latent_features: (B, 32, 32)
         """
+        x = torch.cat([subband_inputs, latent_features], dim=1)
+        
+        x = torch.mean(x, dim=-1)
+        
         decoded = []
-        subband_inputs = subband_inputs.reshape(subband_inputs.size(0), -1)
         for layer in self.layers:
-            decoded.append(layer(subband_inputs))
-
+            decoded.append(layer(x))
+            
         return torch.cat(decoded, dim=1).unsqueeze(1)

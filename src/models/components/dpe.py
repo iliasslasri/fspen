@@ -3,10 +3,10 @@ import torch.nn as nn
 
 
 class DPEBlock(nn.Module):
-    def __init__(self, F=32, M=16, P=8):
+    def __init__(self, F=16, M=16, P=8):
         """
         Args:
-            F (int): Feature dimension (Hidden size). Default 32.
+            F (int): Feature dimension (Hidden size). Default 16.
             M (int): Number of sub-bands. Default 32.
             P (int): Number of groups for Path Extension. Default 8.
         """
@@ -34,14 +34,14 @@ class DPEBlock(nn.Module):
         # Unidirectional (Causal) GRU that runs over the Time axis (L)
         self.inter_grus = nn.ModuleList(
             [
-                nn.GRU(input_size=F, hidden_size=F, bidirectional=False, batch_first=True)
+                nn.GRU(input_size=16, hidden_size=16, bidirectional=False, batch_first=True)
                 for _ in range(P)
             ]
         )
 
         # Each group also gets its own Linear projection
-        self.inter_fcs = nn.ModuleList([nn.Linear(F, F) for _ in range(P)])
-        self.inter_norm = nn.LayerNorm(F)
+        self.inter_fcs = nn.ModuleList([nn.Linear(16, 16) for _ in range(P)])
+        self.inter_norm = nn.LayerNorm(16)
 
     def forward(self, x):
         """

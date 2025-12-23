@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 
-KERNEL_SZ_STRIDE = [(4, 2, 1), (7, 3, 2), (11, 5, 2), (20, 10, 4), (30, 20, 5)]
+KERNEL_SZ_STRIDE = [(4, 2, 1), (7, 3, 0), (11, 5, 0), (20, 10, 0), (40, 10, 0)]
 
 
 class SubBandEncoder(nn.Module):
@@ -30,9 +30,6 @@ class SubBandEncoder(nn.Module):
                 for i in range(n_splits)
             ]
         )
-        import warnings
-
-        warnings.warn("No skip connections used in SubBandDecoder. ")
 
     def forward(self, subband_inputs):
         """
