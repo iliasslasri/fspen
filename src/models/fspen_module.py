@@ -39,6 +39,10 @@ class FSPENLitModule(LightningModule):
         self.pesq_metric = PESQ(fs=16000, mode="wb")  # Wideband PESQ
         self.stoi_metric = STOI(fs=16000, extended=False)
 
+        # test
+        self.test_pesq_mean = MeanMetric()
+        self.test_stoi_mean = MeanMetric()
+
     def forward(self, x):
         return self.net(x)
 
@@ -137,3 +141,27 @@ class FSPENLitModule(LightningModule):
                 },
             }
         return {"optimizer": optimizer}
+    
+    def test_step(self, batch, batch_idx):
+        """
+        This is called by trainer.test() in eval.py
+        """
+        loss, enhanced_wav, clean_wav = self.model_step(batch)
+
+        # PESQ
+        try:
+            pesq_score = self.pesq_metric(enhanced_wav, clean_wav)
+            self.test_pesq_mean(pesq_score)
+            self.log("test/pesq", self.test_pesq_mean, on_step=False, on_epoch=True)
+        except Exception as e:
+            pass # PESQ can fail on silence/errors
+
+        # STOI
+        try:
+            stoi_score = self.stoi_metric(enhanced_wav, clean_wav)
+            self.test_stoi_mean(stoi_score)
+            self.log("test/stoi", self.test_stoi_mean, on_step=False, on_epoch=True)
+        except Exception as e:
+            print(f"STOI Error: {e}")
+
+        self.log("test/loss", loss, on_step=False, on_epoch=True)

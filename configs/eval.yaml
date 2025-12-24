@@ -7,7 +7,7 @@ defaults:
   - callbacks: default
   - logger: tensorboard
   - trainer: gpu
-  - paths: default
+  - paths: eval
   - extras: default
   - hydra: default
 

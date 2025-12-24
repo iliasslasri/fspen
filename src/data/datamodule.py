@@ -40,3 +40,12 @@ class SpeechEnhancementDataModule(LightningDataModule):
             num_workers=self.num_workers,
             collate_fn=collate_trim,
         )
+    
+    def test_dataloader(self):
+        return DataLoader(
+            self.dataset,
+            batch_size=self.batch_size,
+            shuffle=False,
+            num_workers=self.num_workers,
+            collate_fn=collate_trim,
+        )
