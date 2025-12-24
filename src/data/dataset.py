@@ -92,3 +92,14 @@ class SpeechEnhancementDataset(Dataset):
         clean_stft = self._compute_stft(clean_wav)
 
         return noisy_stft, clean_stft
+
+
+def collate_trim(batch):
+    """
+    Trim to min number of frames.
+    """
+    noisy_list, clean_list = zip(*batch)
+    min_frames = min(x.shape[0] for x in noisy_list)
+    noisy_trimmed = [x[:min_frames] for x in noisy_list]
+    clean_trimmed = [x[:min_frames] for x in clean_list]
+    return torch.stack(noisy_trimmed), torch.stack(clean_trimmed)

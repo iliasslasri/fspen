@@ -1,9 +1,8 @@
-from typing import Any, Dict, Optional, Tuple
+from typing import Optional
 
-import torch
 from lightning import LightningDataModule
 from torch.utils.data import DataLoader, Dataset, random_split
-
+from src.data.dataset import collate_trim
 
 class SpeechEnhancementDataModule(LightningDataModule):
     def __init__(
@@ -30,6 +29,7 @@ class SpeechEnhancementDataModule(LightningDataModule):
             batch_size=self.batch_size,
             shuffle=True,
             num_workers=self.num_workers,
+            collate_fn=collate_trim,
         )
 
     def val_dataloader(self):
@@ -38,4 +38,5 @@ class SpeechEnhancementDataModule(LightningDataModule):
             batch_size=self.batch_size,
             shuffle=False,
             num_workers=self.num_workers,
+            collate_fn=collate_trim,
         )

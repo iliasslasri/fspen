@@ -22,7 +22,7 @@ class FSPEN(nn.Module):
         self.fullband_encoder = FullBandEncoder()
         self.subband_encoder = SubBandEncoder()
         self.feature_merge = FeatureMerge()
-        self.dpe = DPE(F=16, M=32, P=8)
+        self.dpe = DPE(F=16, M=32, P=8, num_blocks=3)
         self.feature_split = FeatureSplit()
         self.subband_decoder = SubBandDecoder()
         self.fullband_decoder = FullBandDecoder()
