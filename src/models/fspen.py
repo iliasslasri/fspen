@@ -32,7 +32,6 @@ class FSPEN(nn.Module):
 
         x: Tensor of shape (B, T, 2, F) - complex spectrogram with real and imaginary parts
         """
-        # x: (B, T, 2, F)
         B, T, C, F = x.shape
         assert C==2, f"expected complex spectrogram with real and imaginary parts in the channel dim, got {x.shape}"
         x = x.reshape(B * T, C, F)

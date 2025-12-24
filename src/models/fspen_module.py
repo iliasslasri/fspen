@@ -2,7 +2,7 @@ import torch
 from lightning import LightningModule
 from torchmetrics import MeanMetric
 from torchmetrics.audio import PerceptualEvaluationSpeechQuality as PESQ
-
+from torchmetrics.audio import ShortTimeObjectiveIntelligibility as STOI
 
 class FSPENLitModule(LightningModule):
     def __init__(
@@ -30,12 +30,14 @@ class FSPENLitModule(LightningModule):
         self.train_loss = MeanMetric()
         self.val_loss = MeanMetric()
         self.val_pesq = MeanMetric()
+        self.val_stoi = MeanMetric()
 
         # Register window as a buffer so it automatically moves to the correct device
         window = torch.hann_window(win_length)
         self.register_buffer("window", window)
 
         self.pesq_metric = PESQ(fs=16000, mode="wb")  # Wideband PESQ
+        self.stoi_metric = STOI(fs=16000, extended=False)
 
     def forward(self, x):
         return self.net(x)
@@ -80,6 +82,7 @@ class FSPENLitModule(LightningModule):
     def validation_step(self, batch, batch_idx):
         loss, enhanced_wav, clean_wav = self.model_step(batch)
         self.val_loss(loss)
+
         # metrics to monitor during training
         try:
             self.val_pesq(self.pesq_metric(enhanced_wav, clean_wav))
@@ -87,6 +90,13 @@ class FSPENLitModule(LightningModule):
             print(f"Error computing PESQ: {e}")
         self.log("val/pesq", self.val_pesq, on_step=False, on_epoch=True, prog_bar=True)
         self.log("val/loss", self.val_loss, on_step=False, on_epoch=True, prog_bar=True)
+
+        try:
+            self.val_stoi(self.stoi_metric(enhanced_wav, clean_wav))
+        except Exception as e:
+            print(f"Error computing STOI: {e}")
+        self.log("val/stoi", self.val_stoi, on_step=False, on_epoch=True, prog_bar=True)
+
         if batch_idx == 0:
             idx = torch.randint(0, enhanced_wav.shape[0], (1,)).item()
             self.logger.experiment.add_audio(

@@ -10,4 +10,4 @@ dataset:
   clean_dir: ${paths.clean_dir}
 batch_size: 64 # Needs to be divisible by the number of devices (e.g., if in a distributed setup)
 val_split: 0.1
-num_workers: 5
+num_workers: 2
