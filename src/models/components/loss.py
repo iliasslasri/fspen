@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
+from torchmetrics.audio import ScaleInvariantSignalDistortionRatio
 
 class SingleResolutionSTFTLoss(nn.Module):
     def __init__(self, n_fft, hop_length, win_length):
@@ -64,3 +64,16 @@ class MultiResolutionSTFTLoss(nn.Module):
         for criterion in self.losses:
             loss += criterion(y_pred, y_true)
         return loss / len(self.losses)
+
+
+class SISDRLoss(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.metric = ScaleInvariantSignalDistortionRatio()
+
+    def forward(self, y_pred, y_true):
+        if y_pred.dim() == 3: y_pred = y_pred.squeeze(1)
+        if y_true.dim() == 3: y_true = y_true.squeeze(1)
+        
+        score = self.metric(y_pred, y_true)
+        return -score
