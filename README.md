@@ -1,6 +1,6 @@
 <div align="center">
 
-# Your Project Name
+# FSPEN (Unofficial Implementation)
 
 <a href="https://pytorch.org/get-started/locally/"><img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-ee4c2c?logo=pytorch&logoColor=white"></a>
 <a href="https://pytorchlightning.ai/"><img alt="Lightning" src="https://img.shields.io/badge/-Lightning-792ee5?logo=pytorchlightning&logoColor=white"></a>
@@ -12,7 +12,10 @@
 
 ## Description
 
-What it does
+This repository contains an unofficial **PyTorch** implementation of **FSPEN** (Frequency-domain Sub-band Phase Estimation Network).
+
+**Paper:** [FSPEN: AN ULTRA-LIGHTWEIGHT NETWORK FOR REAL TIME SPEECH ENAHNCMENT](https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=10446016)  
+**Status:** Under development.
 
 ## Installation
 
