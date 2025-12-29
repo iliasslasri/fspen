@@ -138,6 +138,8 @@ class FSPENLitModule(LightningModule):
                     "monitor": "val/loss",
                     "interval": "epoch",
                     "frequency": 1,
+                    # If val/loss is missing, don't crash, just skip the step
+                    "strict": False,
                 },
             }
         return {"optimizer": optimizer}
