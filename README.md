@@ -23,33 +23,25 @@ This repository contains an unofficial **PyTorch** implementation of **FSPEN** (
 
 ```bash
 # clone project
-git clone https://github.com/iliasslasri/
-cd
+git clone https://github.com/iliasslasri/fspen
+cd fspen
 
 # [OPTIONAL] create conda environment
 conda create -n myenv python=3.9
 conda activate myenv
 
-# install pytorch according to instructions
-# https://pytorch.org/get-started/
-
-# install requirements
-pip install -r requirements.txt
+pip install \
+  "torch==2.0.1+cu118" \
+  "torchvision==0.15.2+cu118" \
+  "torchaudio==2.0.2+cu118" \
+  "lightning==2.0.9" \
+  "torchmetrics==0.11.4" \
+  "numpy<2.0" \
+  "pesq" \
+  "hydra-colorlog" \
+  --extra-index-url https://download.pytorch.org/whl/cu118
 ```
 
-#### Conda
-
-```bash
-# clone project
-git clone https://github.com/YourGithubName/your-repo-name
-cd your-repo-name
-
-# create conda environment and install dependencies
-conda env create -f environment.yaml -n myenv
-
-# activate conda environment
-conda activate myenv
-```
 
 ## How to run
 
@@ -73,25 +65,4 @@ You can override any parameter from command line like this
 
 ```bash
 python src/train.py trainer.max_epochs=20 data.batch_size=64
-```
-
-
-
-
-## Set up environment for dev
-```bash
-pre-commit install
-
-pip install \
-  "torch==2.0.1+cu118" \
-  "torchvision==0.15.2+cu118" \
-  "torchaudio==2.0.2+cu118" \
-  "lightning==2.0.9" \
-  "torchmetrics==0.11.4" \
-  "numpy<2.0" \
-  "pesq" \
-  "hydra-colorlog" \
-  --extra-index-url https://download.pytorch.org/whl/cu118
-
-python3 src/train.py callbacks.rich_progress_bar=null
 ```
