@@ -117,3 +117,19 @@ class FSPENNoSubband(nn.Module):
         # Retour (B, 2, F, T)
         output = output.view(B, T, C, F).permute(0, 2, 3, 1)
         return output
+
+if __name__ == "__main__":
+    from torchinfo import summary
+
+    model = FSPEN()
+    summary(
+        model, 
+        input_size=(1, 1025, 2, 512//2 + 1),
+        col_names=["input_size", "output_size", "num_params", "mult_adds"],
+        depth=3
+    )
+
+    from thop import profile
+    macs, params = profile(model, inputs=(torch.randn(1, 1025, 2, 512//2 + 1).to(torch.device("cuda")),))
+
+    print(f"MACs: {macs}, Parameters: {params}")
