@@ -64,3 +64,56 @@ class FSPEN(nn.Module):
         output = torch.stack([output.real, output.imag], dim=1)
         output = output.view(B, T, C, F).permute(0, 2, 3, 1)
         return output
+
+
+class FSPENNoSubband(nn.Module):
+    """FSPEN sans branche sub-band : full-band encoder + DPE + full-band decoder + masque complexe."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fullband_encoder = FullBandEncoder()
+        # 32 -> 16 pour créer les features d'entrée du DPE (comme FeatureMerge le ferait)
+        self.fb_merge = nn.Conv1d(in_channels=32, out_channels=16, kernel_size=1)
+        self.dpe = DPE(F=16, M=32, P=8, num_blocks=3)
+        # 16 -> 32 pour alimenter le fullband_decoder
+        self.fb_proj = nn.Conv1d(in_channels=16, out_channels=32, kernel_size=1)
+        self.fullband_decoder = FullBandDecoder()
+
+    def forward(self, x):
+        """
+        x: (B, T, 2, F) - STFT complexe (réel/imag) à 16 kHz, n_fft=512
+        """
+        B, T, C, F = x.shape
+        assert C == 2, f"expected complex spectrogram with real and imaginary parts in the channel dim, got {x.shape}"
+
+        # (B, T, 2, F) -> (B*T, 2, F)
+        x_reshaped = x.reshape(B * T, C, F)
+
+        # Full-band encoder
+        fullband_features, latent_features = self.fullband_encoder(x_reshaped)  # (B*T, 32, 32)
+
+        # Pas de sub-band encoder : on projette fullband_features vers 16 canaux
+        merged_features = self.fb_merge(fullband_features)  # (B*T, 16, 32)
+
+        # ===== DPE =====
+        # (B*T, 16, 32) -> (B, T, 32, 16)
+        _, C_merged, F_merged = merged_features.shape  # C_merged=16, F_merged=32
+        fb = merged_features.view(B, T, C_merged, F_merged).permute(0, 1, 3, 2)  # (B, T, 32, 16)
+
+        fb = self.dpe(fb)  # (B, T, 32, 16)
+        fb = fb.permute(0, 1, 3, 2).reshape(B * T, 16, 32)  # (B*T, 16, 32)
+
+        # 16 -> 32 canaux pour le décodeur full-band
+        fb = self.fb_proj(fb)  # (B*T, 32, 32)
+
+        decoded_fullband = self.fullband_decoder(fb, latent_features[::-1])  # (B*T, 2, F)
+
+        # Masque complexe full-band uniquement
+        Z_full = decoded_fullband * x_reshaped                # (B*T, 2, F)
+        Z_full = torch.complex(Z_full[:, 0], Z_full[:, 1])    # (B*T, F)
+        output = torch.stack([Z_full.real, Z_full.imag], dim=1)  # (B*T, 2, F)
+
+        # Retour (B, 2, F, T)
+        output = output.view(B, T, C, F).permute(0, 2, 3, 1)
+        return output
