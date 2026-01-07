@@ -75,3 +75,7 @@ python eval.py \
   --config-name config.yaml \
   ckpt_path="CKPT_PATH"
 ```
+
+## Credits
+
+- [lightning-hydra-template](https://github.com/ashleve/lightning-hydra-template) for the main structure of the code
