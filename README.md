@@ -66,3 +66,12 @@ You can override any parameter from command line like this
 ```bash
 python src/train.py trainer.max_epochs=20 data.batch_size=64
 ```
+
+To eval with the correct model config:
+
+```bash
+python eval.py \
+  --config-dir ./logs/run_name/runs/XX_XX_XX/.hydra/ \
+  --config-name config.yaml \
+  ckpt_path="CKPT_PATH"
+```
